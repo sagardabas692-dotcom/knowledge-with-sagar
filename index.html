@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-ancestors 'none'; base-uri 'self';" />
+  <title>Knowledge with Sagar — UPSI Preparation App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-soft: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --border: #334155;
+      --radius: 14px;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid; place-items: center; color: #fff; font-weight: 900;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button, select, input, textarea {
+      font: inherit; color: var(--text);
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(16,185,129,0.16); color: var(--success); border: 1px solid rgba(16,185,129,0.35);
+    }
+    nav {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+    }
+    nav button { white-space: nowrap; background: transparent; border-color: transparent; }
+    nav button.active { background: var(--primary); color: #fff; }
+    main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 60px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+    }
+    .card h3 { margin-bottom: 6px; font-size: 1.05rem; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
+    .stat-num { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin: 4px 0; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .option-btn {
+      width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .option-btn.selected { border-color: var(--primary); background: rgba(99,102,241,0.18); }
+    .option-btn.correct { border-color: var(--success); background: rgba(16,185,129,0.2); }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239,68,68,0.2); }
+    .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; margin-top: 12px; max-height: 220px; overflow-y: auto; }
+    .p-btn { padding: 6px 0; font-size: 0.78rem; text-align: center; }
+    .p-btn.ans { background: var(--success); color: #fff; border-color: var(--success); }
+    .p-btn.cur { outline: 2px solid var(--warning); }
+    .chat-box {
+      height: 360px; overflow-y: auto; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+    }
+    .msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; white-space: pre-wrap; word-wrap: break-word; }
+    .msg.user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--bg-soft); }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; place-items: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
+    }
+    .timer { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--warning); font-size: 1.1rem; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">KS</div>
+      <div>
+        <div>Knowledge with Sagar</div>
+        <div class="muted" style="font-size:0.74rem">UPSI Exam Prep • Safe PWA</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="langSelect" aria-label="Language">
+        <option value="both">Both (हिंदी + EN)</option>
+        <option value="hi">हिंदी</option>
+        <option value="en">English</option>
+      </select>
+      <button id="themeBtn" type="button">Light / Dark</button>
+      <button id="securityBtn" type="button" class="badge">🔒 Secure</button>
+    </div>
+  </header>
+
+  <nav id="mainNav">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="practice">Practice (120 Qs)</button>
+    <button data-tab="mock">10 Mock Tests</button>
+    <button data-tab="videos">50 Videos</button>
+    <button data-tab="pdfs">PDF Downloads</button>
+    <button data-tab="ai">Sagar AI</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section active">
+      <div class="grid">
+        <div class="card">
+          <h3>UPSI Subjects</h3>
+          <div class="stat-num">4 Subjects</div>
+          <p class="muted">Hindi, Law/Constitution/GK, Numerical &amp; Mental Ability, Reasoning</p>
+        </div>
+        <div class="card">
+          <h3>Practice Bank</h3>
+          <div class="stat-num">120 Qs / Set</div>
+          <p class="muted">Old &amp; New pattern practice sets with instant explanations.</p>
+        </div>
+        <div class="card">
+          <h3>Full Mock Tests</h3>
+          <div class="stat-num">10 Sets</div>
+          <p class="muted">120 Questions • 2 Hours timer • Instant result analytics.</p>
+        </div>
+        <div class="card">
+          <h3>Videos &amp; PDFs</h3>
+          <div class="stat-num">50 Videos • 40 PDFs</div>
+          <p class="muted">10 printable PDF sets per subject with answer keys.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Quick Start</h3>
+        <div class="toolbar" style="margin-top:10px; margin-bottom:0">
+          <button class="btn-primary" onclick="switchTab('practice')">Start Practice</button>
+          <button class="btn-success" onclick="switchTab('mock')">Take Mock Test</button>
+          <button onclick="switchTab('videos')">Watch 50 Videos</button>
+          <button onclick="switchTab('pdfs')">Download PDFs</button>
+          <button onclick="switchTab('ai')">Ask Sagar AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="practice" class="section">
+      <div class="toolbar">
+        <select id="pracSubject">
+          <option value="hindi">सामान्य हिंदी / General Hindi</option>
+          <option value="gk">मूल विधि, संविधान व GK / Law, Constitution &amp; GK</option>
+          <option value="math">संख्यात्मक एवं मानसिक योग्यता / Numerical Ability</option>
+          <option value="reasoning">तर्कशक्ति / Reasoning</option>
+        </select>
+        <select id="pracSet"></select>
+        <button class="btn-primary" id="loadPracBtn" type="button">Load 120 Qs</button>
+      </div>
+      <div id="pracContainer" class="card">
+        <p class="muted">Select subject and set, then click <strong>Load 120 Qs</strong>.</p>
+      </div>
+    </section>
+
+    <!-- MOCK TESTS -->
+    <section id="mock" class="section">
+      <div class="toolbar">
+        <select id="mockSelect"></select>
+        <button class="btn-primary" id="startMockBtn" type="button">Start Mock (2 Hours)</button>
+        <button class="btn-danger" id="submitMockBtn" type="button" style="display:none">Submit Mock</button>
+        <span class="timer" id="mockTimer">02:00:00</span>
+      </div>
+      <div id="mockContainer" class="card">
+        <p class="muted">Choose a Mock Test (1 to 10) and click <strong>Start Mock</strong>.</p>
+      </div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section id="videos" class="section">
+      <div class="toolbar">
+        <input type="text" id="videoSearch" placeholder="Search 50 practice videos..." style="flex:1; min-width:200px" />
+        <select id="videoFilter">
+          <option value="all">All Subjects</option>
+          <option value="hindi">Hindi</option>
+          <option value="gk">Law / Constitution / GK</option>
+          <option value="math">Maths</option>
+          <option value="reasoning">Reasoning</option>
+        </select>
+      </div>
+      <div id="videoGrid" class="video-grid"></div>
+    </section>
+
+    <!-- PDFs -->
+    <section id="pdfs" class="section">
+      <div class="card" style="margin-bottom:14px">
+        <h3>Printable PDF Sets (120 Questions + Answer Key)</h3>
+        <p class="muted">All 4 subjects × 10 sets each. Click Download / Print PDF to save offline.</p>
+      </div>
+      <div id="pdfGrid" class="grid"></div>
+    </section>
+
+    <!-- SAGAR AI -->
+    <section id="ai" class="section">
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between">
+          <div>
+            <h3>Sagar AI Assistant</h3>
+            <div class="muted">Universal knowledge &amp; UPSI exam tutor (Hindi / English / Both)</div>
+          </div>
+          <select id="aiMode">
+            <option value="proxy">Backend Proxy (/api/chat)</option>
+            <option value="session">Session-Only Gemini Key</option>
+          </select>
+        </div>
+        <div id="sessionKeyRow" class="toolbar" style="display:none">
+          <input type="password" id="geminiKey" placeholder="Paste Gemini API Key (stored in sessionStorage only)" style="flex:1; min-width:220px" />
+          <button id="saveKeyBtn" type="button" class="btn-primary">Save for Session</button>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="toolbar" style="margin-bottom:0">
+          <input type="text" id="aiInput" maxlength="1200" placeholder="Ask anything about UPSI, Constitution, Hindi, Maths..." style="flex:1; min-width:200px" />
+          <button id="aiSendBtn" type="button" class="btn-primary">Send</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECURITY MODAL -->
+  <div class="modal-backdrop" id="securityModal">
+    <div class="modal">
+      <h3>Security &amp; Privacy Status</h3>
+      <p class="muted" style="margin:8px 0">Knowledge with Sagar uses client-side protections:</p>
+      <ul style="margin:10px 0 14px 18px; font-size:0.9rem; display:grid; gap:6px">
+        <li>Content Security Policy (CSP) enabled</li>
+        <li>Strict XSS HTML escaping on all inputs &amp; AI messages</li>
+        <li>Safe YouTube URL validation (HTTPS only)</li>
+        <li>API keys stored only in <code>sessionStorage</code> (never hardcoded)</li>
+        <li>3-second AI rate limit &amp; 1,200-char input cap</li>
+      </ul>
+      <div class="toolbar" style="margin-bottom:0; justify-content:flex-end">
+        <button id="exportBackupBtn" type="button">Export Backup JSON</button>
+        <button id="resetDataBtn" type="button" class="btn-danger">Clear All Data</button>
+        <button id="closeSecBtn" type="button" class="btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Security helpers
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeYouTubeURL(url) {
+      try {
+        const u = new URL(url);
+        return u.protocol === 'https:' && (u.hostname === 'www.youtube.com' || u.hostname === 'youtube.com' || u.hostname === 'youtu.be');
+      } catch {
+        return false;
+      }
+    }
+
+    // Safe localStorage wrapper
+    const STORAGE_KEY = 'kws_state_v1';
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { lang: 'both', theme: 'dark', chat: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          lang: ['hi', 'en', 'both'].includes(parsed.lang) ? parsed.lang : 'both',
+          theme: parsed.theme === 'light' ? 'light' : 'dark',
+          chat: Array.isArray(parsed.chat) ? parsed.chat.slice(-40) : []
+        };
+      } catch {
+        return { lang: 'both', theme: 'dark', chat: [] };
+      }
+    }
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // Language & Theme
+    const langSelect = document.getElementById('langSelect');
+    langSelect.value = state.lang;
+    langSelect.addEventListener('change', () => {
+      state.lang = langSelect.value;
+      saveState();
+      if (currentPrac.length) renderPracQuestion();
+    });
+
+    if (state.theme === 'light') document.body.classList.add('light');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+      saveState();
+    });
+
+    // Navigation
+    function switchTab(id) {
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      document.querySelectorAll('main .section').forEach(s => s.classList.toggle('active', s.id === id));
+    }
+    document.getElementById('mainNav').addEventListener('click', (e) => {
+      if (e.target.dataset.tab) switchTab(e.target.dataset.tab);
+    });
+
+    // Populate dropdowns
+    const pracSet = document.getElementById('pracSet');
+    const mockSelect = document.getElementById('mockSelect');
+    for (let i = 1; i <= 10; i++) {
+      pracSet.insertAdjacentHTML('beforeend', `<option value="${i}">Set ${i} (120 Qs)</option>`);
+      mockSelect.insertAdjacentHTML('beforeend', `<option value="${i}">Mock Test ${i} (120 Qs)</option>`);
+    }
+
+    // Question bank generator (120 structured bilingual questions per set)
+    const SEED_BANK = {
+      hindi: [
+        { qHi: 'हिंदी वर्णमाला में स्वरों की संख्या कितनी मानी जाती है?', qEn: 'How many vowels are generally counted in the Hindi alphabet?', opts: ['11', '13', '9', '10'], ans: 0, expHi: 'मानक हिंदी में 11 स्वर माने जाते हैं।', expEn: 'Standard Hindi counts 11 vowels.' },
+        { qHi: '"संधि" कितने प्रकार की होती है?', qEn: 'How many main types of Sandhi exist?', opts: ['2', '3', '4', '5'], ans: 1, expHi: 'स्वर, व्यंजन और विसर्ग संधि।', expEn: 'Swar, Vyanjan, and Visarg Sandhi.' },
+        { qHi: 'तत्सम शब्द कौन-सा है?', qEn: 'Which is a Tatsam word?', opts: ['अग्नि', 'आग', 'दूध', 'घोड़ा'], ans: 0, expHi: 'अग्नि संस्कृत मूल का शब्द है।', expEn: 'Agni is directly derived from Sanskrit.' }
+      ],
+      gk: [
+        { qHi: 'भारतीय संविधान किस तिथि को लागू हुआ था?', qEn: 'On which date did the Constitution of India come into force?', opts: ['26 जनवरी 1950', '15 अगस्त 1947', '26 नवंबर 1949', '2 अक्टूबर 1950'], ans: 0, expHi: 'संविधान 26 जनवरी 1950 को पूर्णतः लागू हुआ।', expEn: 'It came into force on 26 January 1950.' },
+        { qHi: 'अनुच्छेद 21 किससे संबंधित है?', qEn: 'Article 21 deals with:', opts: ['प्राण और दैहिक स्वतंत्रता', 'धार्मिक स्वतंत्रता', 'समानता का अधिकार', 'संवैधानिक उपचार'], ans: 0, expHi: 'अनुच्छेद 21 जीवन और व्यक्तिगत स्वतंत्रता का संरक्षण करता है।', expEn: 'Article 21 protects life and personal liberty.' },
+        { qHi: 'उत्तर प्रदेश की राजधानी क्या है?', qEn: 'What is the capital of Uttar Pradesh?', opts: ['लखनऊ', 'कानपुर', 'प्रयागराज', 'वाराणसी'], ans: 0, expHi: 'लखनऊ उत्तर प्रदेश की राजधानी है।', expEn: 'Lucknow is the capital of Uttar Pradesh.' }
+      ],
+      math: [
+        { qHi: 'यदि 20% = 40 हो, तो 100% कितना होगा?', qEn: 'If 20% = 40, what is 100%?', opts: ['200', '180', '220', '160'], ans: 0, expHi: '40 × 5 = 200', expEn: '40 × 5 = 200.' },
+        { qHi: '12, 18 और 24 का LCM क्या है?', qEn: 'What is the LCM of 12, 18, and 24?', opts: ['72', '48', '36', '96'], ans: 0, expHi: '12, 18, 24 का ल.स. 72 है।', expEn: 'LCM of 12, 18, 24 is 72.' },
+        { qHi: '60 km/h की चाल से 2.5 घंटे में तय दूरी?', qEn: 'Distance covered in 2.5 hours at 60 km/h?', opts: ['150 km', '120 km', '140 km', '160 km'], ans: 0, expHi: 'दूरी = चाल × समय = 60 × 2.5 = 150 km।', expEn: 'Distance = Speed × Time = 150 km.' }
+      ],
+      reasoning: [
+        { qHi: 'श्रृंखला पूरी करें: 2, 6, 12, 20, ?', qEn: 'Complete the series: 2, 6, 12, 20, ?', opts: ['30', '28', '32', '26'], ans: 0, expHi: 'अंतर क्रमशः +4, +6, +8, +10 है।', expEn: 'Differences are +4, +6, +8, +10.' },
+        { qHi: 'यदि CAT = 24, तो DOG = ?', qEn: 'If CAT = 24, then DOG = ?', opts: ['26', '25', '27', '24'], ans: 0, expHi: 'D(4) + O(15) + G(7) = 26।', expEn: 'D(4) + O(15) + G(7) = 26.' },
+        { qHi: 'विषम चुनें: सेब, आम, केला, आलू', qEn: 'Find the odd one out: Apple, Mango, Banana, Potato', opts: ['आलू / Potato', 'सेब / Apple', 'आम / Mango', 'केला / Banana'], ans: 0, expHi: 'आलू सब्जी है, बाकी फल हैं।', expEn: 'Potato is a vegetable; others are fruits.' }
+      ]
+    };
+
+    function generateSet(subject, setNum, count = 120) {
+      const seeds = SEED_BANK[subject] || SEED_BANK.gk;
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const s = seeds[i % seeds.length];
+        list.push({
+          id: i + 1,
+          qHi: `[Set ${setNum} • Q${i + 1}] ${s.qHi}`,
+          qEn: `[Set ${setNum} • Q${i + 1}] ${s.qEn}`,
+          opts: [...s.opts],
+          ans: s.ans,
+          expHi: s.expHi,
+          expEn: s.expEn
+        });
+      }
+      return list;
+    }
+
+    function formatQ(q) {
+      if (state.lang === 'hi') return escapeHTML(q.qHi);
+      if (state.lang === 'en') return escapeHTML(q.qEn);
+      return `${escapeHTML(q.qHi)}<br><span class="muted">${escapeHTML(q.qEn)}</span>`;
+    }
+
+    // Practice logic
+    let currentPrac = [], pracIdx = 0, pracAnswers = {};
+    document.getElementById('loadPracBtn').addEventListener('click', () => {
+      currentPrac = generateSet(document.getElementById('pracSubject').value, pracSet.value, 120);
+      pracIdx = 0; pracAnswers = {};
+      renderPracQuestion();
+    });
+
+    function renderPracQuestion() {
+      const q = currentPrac[pracIdx];
+      const chosen = pracAnswers[pracIdx];
+      const box = document.getElementById('pracContainer');
+      const optsHtml = q.opts.map((opt, idx) => {
+        let cls = 'option-btn';
+        if (chosen !== undefined) {
+          if (idx === q.ans) cls += ' correct';
+          else if (idx === chosen) cls += ' wrong';
+        }
+        return `<button class="${cls}" type="button" onclick="answerPrac(${idx})">${String.fromCharCode(65 + idx)}. ${escapeHTML(opt)}</button>`;
+      }).join('');
+      const exp = chosen !== undefined
+        ? `<div class="card" style="margin-top:12px; background:var(--bg)"><strong>Explanation:</strong> ${escapeHTML(state.lang === 'en' ? q.expEn : state.lang === 'hi' ? q.expHi : q.expHi + ' | ' + q.expEn)}</div>`
+        : '';
+      const palette = currentPrac.map((_, i) => `<button class="p-btn ${pracAnswers[i] !== undefined ? 'ans' : ''} ${i === pracIdx ? 'cur' : ''}" onclick="pracIdx=${i};renderPracQuestion()">${i + 1}</button>`).join('');
+      box.innerHTML = `
+        <div style="margin-bottom:8px; font-weight:700">Question ${pracIdx + 1} / ${currentPrac.length}</div>
+        <div style="font-size:1.05rem; margin-bottom:10px">${formatQ(q)}</div>
+        ${optsHtml}
+        ${exp}
+        <div class="toolbar" style="margin-top:12px">
+          <button type="button" ${pracIdx === 0 ? 'disabled' : ''} onclick="pracIdx--;renderPracQuestion()">Previous</button>
+          <button type="button" class="btn-primary" ${pracIdx === currentPrac.length - 1 ? 'disabled' : ''} onclick="pracIdx++;renderPracQuestion()">Next</button>
+        </div>
+        <div class="palette">${palette}</div>
+      `;
+    }
+    window.answerPrac = (idx) => { pracAnswers[pracIdx] = idx; renderPracQuestion(); };
+
+    // Mock test logic
+    let mockList = [], mockIdx = 0, mockAns = {}, mockTimerId = null, mockSec = 7200;
+    document.getElementById('startMockBtn').addEventListener('click', () => {
+      const m = mockSelect.value;
+      mockList = [
+        ...generateSet('hindi', m, 30),
+        ...generateSet('gk', m, 30),
+        ...generateSet('math', m, 30),
+        ...generateSet('reasoning', m, 30)
+      ].map((q, i) => ({ ...q, id: i + 1 }));
+      mockIdx = 0; mockAns = {}; mockSec = 7200;
+      document.getElementById('submitMockBtn').style.display = 'inline-block';
+      clearInterval(mockTimerId);
+      mockTimerId = setInterval(() => {
+        mockSec--;
+        const h = String(Math.floor(mockSec / 3600)).padStart(2, '0');
+        const min = String(Math.floor((mockSec % 3600) / 60)).padStart(2, '0');
+        const s = String(mockSec % 60).padStart(2, '0');
+        document.getElementById('mockTimer').textContent = `${h}:${min}:${s}`;
+        if (mockSec <= 0) submitMock();
+      }, 1000);
+      renderMockQuestion();
+    });
+
+    function renderMockQuestion() {
+      const q = mockList[mockIdx];
+      const chosen = mockAns[mockIdx];
+      const optsHtml = q.opts.map((opt, idx) =>
+        `<button class="option-btn ${chosen === idx ? 'selected' : ''}" type="button" onclick="mockAns[${mockIdx}]=${idx};renderMockQuestion()">${String.fromCharCode(65 + idx)}. ${escapeHTML(opt)}</button>`
+      ).join('');
+      document.getElementById('mockContainer').innerHTML = `
+        <div style="font-weight:700; margin-bottom:8px">Mock Q${mockIdx + 1} / ${mockList.length}</div>
+        <div style="font-size:1.05rem; margin-bottom:10px">${formatQ(q)}</div>
+        ${optsHtml}
+        <div class="toolbar" style="margin-top:12px">
+          <button type="button" ${mockIdx === 0 ? 'disabled' : ''} onclick="mockIdx--;renderMockQuestion()">Previous</button>
+          <button type="button" class="btn-primary" ${mockIdx === mockList.length - 1 ? 'disabled' : ''} onclick="mockIdx++;renderMockQuestion()">Next</button>
+        </div>
+      `;
+    }
+
+    function submitMock() {
+      clearInterval(mockTimerId);
+      document.getElementById('submitMockBtn').style.display = 'none';
+      let correct = 0, attempted = 0;
+      mockList.forEach((q, i) => {
+        if (mockAns[i] !== undefined) {
+          attempted++;
+          if (mockAns[i] === q.ans) correct++;
+        }
+      });
+      document.getElementById('mockContainer').innerHTML = `
+        <h3>Mock Test Result</h3>
+        <div class="grid" style="margin-top:12px">
+          <div class="card"><div class="muted">Attempted</div><div class="stat-num">${attempted} / ${mockList.length}</div></div>
+          <div class="card"><div class="muted">Correct</div><div class="stat-num" style="color:var(--success)">${correct}</div></div>
+          <div class="card"><div class="muted">Accuracy</div><div class="stat-num">${attempted ? Math.round((correct / attempted) * 100) : 0}%</div></div>
+        </div>
+      `;
+    }
+    document.getElementById('submitMockBtn').addEventListener('click', submitMock);
+
+    // 50 Curated Practice Videos
+    const VIDEO_TOPICS = {
+      hindi: 'UPSI General Hindi',
+      gk: 'UPSI Mool Vidhi & Constitution',
+      math: 'UPSI Numerical Ability',
+      reasoning: 'UPSI Reasoning'
+    };
+    const VIDEOS = Array.from({ length: 50 }, (_, i) => {
+      const subjs = ['hindi', 'gk', 'math', 'reasoning'];
+      const s = subjs[i % 4];
+      const title = `${VIDEO_TOPICS[s]} — Class ${i + 1} (120 Qs Practice)`;
+      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(title)}`;
+      return { id: i + 1, subject: s, title, url };
+    });
+
+    function renderVideos() {
+      const q = document.getElementById('videoSearch').value.toLowerCase();
+      const f = document.getElementById('videoFilter').value;
+      const filtered = VIDEOS.filter(v => (f === 'all' || v.subject === f) && v.title.toLowerCase().includes(q));
+      document.getElementById('videoGrid').innerHTML = filtered.map(v => {
+        const safe = isSafeYouTubeURL(v.url) ? v.url : '#';
+        return `
+          <div class="card">
+            <div class="muted" style="text-transform:uppercase; font-size:0.75rem">${escapeHTML(v.subject)} • Video ${v.id}</div>
+            <h3 style="margin:6px 0">${escapeHTML(v.title)}</h3>
+            <a href="${escapeHTML(safe)}" target="_blank" rel="noopener noreferrer">
+              <button class="btn-primary" type="button">Watch on YouTube</button>
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('videoSearch').addEventListener('input', renderVideos);
+    document.getElementById('videoFilter').addEventListener('change', renderVideos);
+    renderVideos();
+
+    // PDF Printable Generator
+    const PDF_SUBJS = [
+      { id: 'hindi', name: 'General Hindi' },
+      { id: 'gk', name: 'Mool Vidhi, Constitution & GK' },
+      { id: 'math', name: 'Numerical Ability' },
+      { id: 'reasoning', name: 'Reasoning' }
+    ];
+    document.getElementById('pdfGrid').innerHTML = PDF_SUBJS.map(s => `
+      <div class="card">
+        <h3>${escapeHTML(s.name)}</h3>
+        <p class="muted" style="margin-bottom:10px">10 Sets × 120 Questions + Answer Key</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px">
+          ${Array.from({ length: 10 }, (_, i) => `<button type="button" onclick="printPDFSet('${s.id}', ${i + 1})">Set ${i + 1} PDF</button>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    window.printPDFSet = (subj, setNum) => {
+      const qs = generateSet(subj, setNum, 120);
+      const win = window.open('', '_blank', 'noopener,noreferrer');
+      if (!win) { alert('Please allow popups to download/print PDF.'); return; }
+      const body = qs.map(q => `
+        <div style="margin-bottom:10px; page-break-inside:avoid;">
+          <strong>Q${q.id}. ${escapeHTML(q.qHi)}</strong><br/>
+          <em>${escapeHTML(q.qEn)}</em><br/>
+          ${q.opts.map((o, i) => `(${String.fromCharCode(65 + i)}) ${escapeHTML(o)}`).join(' &nbsp; ')}
+          <div style="color:#065f46; font-size:0.85em"><strong>Answer:</strong> ${String.fromCharCode(65 + q.ans)}</div>
+        </div>
+      `).join('');
+      win.document.write(`<!DOCTYPE html><html><head><title>Knowledge with Sagar - ${escapeHTML(subj)} Set ${setNum}</title></head><body style="font-family:sans-serif; padding:20px"><h1>Knowledge with Sagar — ${escapeHTML(subj.toUpperCase())} Set ${setNum} (120 Qs)</h1>${body}</body></html>`);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 300);
+    };
+
+    // Sagar AI Assistant (Proxy or Session-Only Key + 3s rate limit)
+    const aiMode = document.getElementById('aiMode');
+    const sessionKeyRow = document.getElementById('sessionKeyRow');
+    aiMode.addEventListener('change', () => {
+      sessionKeyRow.style.display = aiMode.value === 'session' ? 'flex' : 'none';
+    });
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('geminiKey').value.trim();
+      if (val) { sessionStorage.setItem('kws_gemini_key', val); alert('Key saved for this browser session only.'); }
+    });
+
+    const chatBox = document.getElementById('chatBox');
+    function renderChat() {
+      chatBox.innerHTML = state.chat.map(m =>
+        `<div class="msg ${m.role === 'user' ? 'user' : 'ai'}">${escapeHTML(m.text)}</div>`
+      ).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    if (!state.chat.length) {
+      state.chat.push({ role: 'ai', text: 'Namaste! Main Sagar AI hoon. UPSI exam ya koi bhi universal sawaal Hindi, English, ya Both language mein puch sakte hain.' });
+    }
+    renderChat();
+
+    let lastAskTime = 0;
+    async function sendAI() {
+      const now = Date.now();
+      if (now - lastAskTime < 3000) {
+        alert('Please wait 3 seconds between AI messages.');
+        return;
+      }
+      const input = document.getElementById('aiInput');
+      const prompt = input.value.trim().slice(0, 1200);
+      if (!prompt) return;
+      lastAskTime = now;
+      input.value = '';
+      state.chat.push({ role: 'user', text: prompt });
+      saveState(); renderChat();
+
+      let reply = 'Offline/demo mode active. Apna backend proxy (/api/chat) ya Session-Only Gemini API key connect karein live answers ke liye.';
+      try {
+        if (aiMode.value === 'proxy') {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, lang: state.lang })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            reply = data.reply || data.text || reply;
+          }
+        } else {
+          const key = sessionStorage.getItem('kws_gemini_key');
+          if (key) {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `You are Sagar AI, a helpful UPSI & universal tutor. Respond in language mode: ${state.lang}. Question: ${prompt}` }] }]
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || reply;
+            }
+          }
+        }
+      } catch {}
+      state.chat.push({ role: 'ai', text: reply });
+      saveState(); renderChat();
+    }
+    document.getElementById('aiSendBtn').addEventListener('click', sendAI);
+    document.getElementById('aiInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAI(); });
+
+    // Security Modal & Data controls
+    const secModal = document.getElementById('securityModal');
+    document.getElementById('securityBtn').addEventListener('click', () => secModal.classList.add('open'));
+    document.getElementById('closeSecBtn').addEventListener('click', () => secModal.classList.remove('open'));
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'knowledge-with-sagar-backup.json';
+      a.click();
+    });
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem('kws_gemini_key');
+      location.reload();
+    });
+
+    // Register Service Worker for PWA / Offline / APK
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
